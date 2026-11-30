@@ -23,11 +23,6 @@ class remake(SubCommand):
     shortnames = ['rmk']
 
     def __call__(self):
-        if not commandUsedInsideCrab():
-            msg = "ATTENTION return value for 'remake' has been changed to a dictionary"
-            msg += "\n format is {'commandStatus': 'SUCCESS' or 'FAILED',"
-            msg += "\n            'workDir': name of the work directory created}"
-            self.logger.warning(msg)
         return self.remakecache(''.join(self.options.cmptask.split()))
 
     def remakecache(self,taskname):
