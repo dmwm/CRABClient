@@ -16,7 +16,8 @@ from CRABClient.CRABOptParser import CRABCmdOptParser
 from CRABClient.CredentialInteractions import CredentialInteractions
 from CRABClient.ClientUtilities import loadCache, getWorkArea, server_info, createWorkArea, execute_command
 from CRABClient.ClientExceptions import (ConfigurationException, MissingOptionException,
-                                         EnvironmentException, CachefileNotFoundException)
+                                         EnvironmentException, CachefileNotFoundException,
+                                         CommandFailedException)
 from CRABClient.ClientMapping import (renamedParams, commandsConfiguration, configParametersInfo,
                                       getParamDefaultValue, deprecatedParams)
 from CRABClient.UserUtilities import getUsername
@@ -677,8 +678,12 @@ class SubCommand(ConfigCommand):
                     msg = "crab %s requires a projdir. Since you passed a taskname, we will run crab remake"
                     self.logger.info(msg, self.name)
                     ret = self.remakeLocalCache()
-                    self.options.projdir = ret["workDir"]
-                    self.logger.debug("crab remake created %s", self.options.projdir)
+                    if ret['commandStatus'] == 'SUCCESS':
+                        self.options.projdir = ret["workDir"]
+                        self.logger.debug("crab remake created %s", self.options.projdir)
+                    else:
+                        self.logger.error("crab remake failed")
+                        raise CommandFailedException()
             if self.options.projdir is None:
                 msg = "%sError%s:" % (colors.RED, colors.NORMAL)
                 msg += " Please indicate the CRAB project directory with --dir=<project-directory>."

@@ -10,7 +10,7 @@ import pickle
 import os
 
 from CRABClient.Commands.SubCommand import SubCommand
-from CRABClient.ClientUtilities import colors, PKL_W_MODE
+from CRABClient.ClientUtilities import colors, PKL_W_MODE, PKL_R_MODE
 from CRABClient.ClientUtilities import commandUsedInsideCrab
 from CRABClient.ClientExceptions import MissingOptionException,ConfigurationException
 
@@ -35,7 +35,16 @@ class remake(SubCommand):
         requestarea = taskname.split(":", 1)[1].split("_", 1)[1]
         cachepath = os.path.join(requestarea, '.requestcache')
         if os.path.exists(cachepath):
-            self.logger.info("%sWarning%s: %s not created, because it already exists." % (colors.RED, colors.NORMAL, cachepath))
+            self.logger.info("%s not created, because it already exists." % cachepath)
+            with open(cachepath, PKL_R_MODE) as fp:
+                cache = pickle.load(fp)
+            existingTaskName = cache['RequestName']
+            if existingTaskName != taskname:
+                self.logger.error("%sWarning%s: %s directory points to a different task: %s"
+                                  % (colors.RED, colors.NORMAL, requestarea, existingTaskName))
+                self.logger.error("Either move or delete it, or execute this command in a different directory.")
+                returnDict = {'commandStatus': 'FAILED', 'workDir': None}
+                return returnDict
         elif not os.path.exists(requestarea):
             self.logger.info('Remaking %s folder.' % (requestarea))
             try:
