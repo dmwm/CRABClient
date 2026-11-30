@@ -59,11 +59,6 @@ task status does not progress beyond SUBMITTED unless the task is KILLED
             self.logger.info('-'*80)
         self.logger.info('\n')
 
-        if not commandUsedInsideCrab():
-            msg = "ATTENTION return value for 'tasks' has been changed to a dictionary"
-            msg += "\n format is {'commandStatus': 'SUCCESS' or 'FAILED',"
-            msg += "\n            'tasklist': list of [task, status] lists as before}"
-            self.logger.warning(msg)
         returnDict = {'commandStatus': 'SUCCESS', 'taskList': result}
         return returnDict
 
