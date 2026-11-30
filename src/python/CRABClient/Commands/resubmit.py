@@ -9,7 +9,7 @@ if sys.version_info < (3, 0):
 
 ## CRAB dependencies.
 from CRABClient.Commands.SubCommand import SubCommand
-from CRABClient.ClientExceptions import ConfigurationException
+from CRABClient.ClientExceptions import ConfigurationException, CommandFailedException
 from CRABClient.UserUtilities import getMutedStatusInfo, getColumn
 from CRABClient.ClientUtilities import validateJobids, colors
 
@@ -38,14 +38,14 @@ class resubmit(SubCommand):
             msg = "%sError%s:" % (colors.RED, colors.NORMAL)
             msg += " Tasks using automatic splitting cannot be resubmitted after a kill."
             self.logger.info(msg)
-            return None
+            raise CommandFailedException
 
         if not jobList:
             msg = "%sError%s:" % (colors.RED, colors.NORMAL)
             msg += " Status information is unavailable, will not proceed with the resubmission."
-            msg += " Try again a few minutes later if the task has just been submitted."
+            msg += " If the task has just been submitted try again in a few minutes"
             self.logger.info(msg)
-            return None
+            raise CommandFailedException
 
         publicationEnabled = statusDict['publicationEnabled']
         jobsPerStatus = statusDict['jobsPerStatus']
@@ -55,12 +55,12 @@ class resubmit(SubCommand):
                 msg = "Publication was disabled for this task. Therefore, "
                 msg += "there are no publications to resubmit."
                 self.logger.info(msg)
-                return None
+                raise CommandFailedException
             else:
                 if "finished" not in jobsPerStatus:
                     msg = "No files found to publish"
                     self.logger.info(msg)
-                    return None
+                    raise CommandFailedException
 
         self.jobids = self.processJobIds(jobList)
 
