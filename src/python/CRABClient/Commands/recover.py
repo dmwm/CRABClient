@@ -563,7 +563,7 @@ class recover(SubCommand):
             # the only other option should be self.options.__dict__["strategy"] == "notFinished":
             recoverLumimaskPath = os.path.join(self.crabProjDir, "results", "notFinishedLumis.json")
             # print a proper error message if the original task+recovery task(s) have processed everything.
-            if not retval["notProcessedLumis"]:
+            if not taskReport["notProcessedLumis"]:
                 # we will likely never reach this if, because in this case the status on the schedd
                 # should be COMPLETED, which is not accepted by stepCheckKill
                 self.logger.info("stepBuildLumiReocoveryInfo() - all lumis have been processed by original task. crab recover will exit")
