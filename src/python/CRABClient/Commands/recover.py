@@ -689,7 +689,7 @@ class recover(SubCommand):
         cmdargs.append("JobType.copyCatInstance={}".format(self.restHostCommonname))
         scriptexe = getColumn(self.failingCrabDBInfo, 'tm_scriptexe')
         if scriptexe:
-            cmdargs.append("JobType.scriptExe={}".format(os.path.join(self.crabProjDir, "debug_sandbox" , scriptexe)))
+            cmdargs.append("JobType.scriptExe={}".format(os.path.join(self.crabProjDir, "debug_sandbox" , "debug", scriptexe)))
         cmdargs.append("JobType.psetName={}".format(os.path.join(self.crabProjDir, "debug_sandbox" , "debug", "originalPSet.py")))
 
         # when the user running crab recover does not match the user who originally submited the task,
