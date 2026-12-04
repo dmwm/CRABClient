@@ -40,7 +40,7 @@ class remake(SubCommand):
                 cache = pickle.load(fp)
             existingTaskName = cache['RequestName']
             if existingTaskName != taskname:
-                self.logger.error("%sWarning%s: %s directory points to a different task: %s"
+                self.logger.error("%Error%s: %s directory points to a different task: %s"
                                   % (colors.RED, colors.NORMAL, requestarea, existingTaskName))
                 self.logger.error("Either move or delete it, or execute this command in a different directory.")
                 returnDict = {'commandStatus': 'FAILED', 'workDir': None}
@@ -52,7 +52,7 @@ class remake(SubCommand):
                 os.mkdir(os.path.join(requestarea, 'results'))
                 os.mkdir(os.path.join(requestarea, 'inputs'))
             except IOError:
-                self.logger.info("%sWarning%s: Failed to make a request area." % (colors.RED, colors.NORMAL))
+                self.logger.info("%Error%s: Failed to make a request area." % (colors.RED, colors.NORMAL))
             self.logger.info("Remaking .requestcache file.")
             dumpfile = open(cachepath , PKL_W_MODE)
             pickle.dump({'voGroup': '', 'Server': self.serverurl , 'instance': self.instance,
