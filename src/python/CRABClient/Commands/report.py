@@ -78,14 +78,11 @@ class report(SubCommand):
         onlyDBSSummary = False
         if not reportData['lumisToProcess'] or not reportData['processedRunsAndLumis']:
             msg = "%sError%s:" % (colors.RED, colors.NORMAL)
-            msg += " Cannot get all the needed information for the report. Maybe no job has completed yet ?"
+            msg += " Cannot get all the needed information for the report. Maybe no job was successful yet ?"
             msg += "\n Notice, if your task has been submitted more than 30 days ago, then everything has been cleaned."
             self.logger.info(msg)
-            self.logger.info(
-                "  %sWarning%s: '%s' lumis written to %s" % (colors.RED, colors.NORMAL, self.options.recovery,
-                                                             filename))
-            if not reportData['publication']:
-                raise CommandFailedException(msg)
+            #if not reportData['publication']:
+            #    raise CommandFailedException()
             onlyDBSSummary = True
 
         def _getNumFiles(jobs, fileType):
