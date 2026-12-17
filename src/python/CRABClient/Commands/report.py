@@ -113,7 +113,10 @@ class report(SubCommand):
         # Calculate how many input files have been processed from FJR (via inputFMD)
         numFilesProcessed = _getNumFiles(reportData['processedRunsAndLumis'], 'POOLIN')
         # cross check with count from completed jobs
-        numFilesProcessedInGoodJobs = sum ([len(reportData['processedFiles'][jobId]) for jobId in reportData['processedFiles']])
+        distinctInputFiles = set()
+        for _, files in reportData['processedFiles'].items():
+            distinctInputFiles = distinctInputFiles.union(set(files))
+        numFilesProcessedInGoodJobs = len(distinctInputFiles)
         badInfoFromFJR = numFilesProcessedInGoodJobs != numFilesProcessed
         if badInfoFromFJR:
             msg = "%sWarning:%s:" % (colors.RED, colors.NORMAL)
@@ -256,6 +259,8 @@ class report(SubCommand):
         if not onlyDBSSummary:
             self.logger.info("Summary from successful jobs (i.e. in status 'finished'):")
             msg = "  Number of files processed: %d" % numFilesProcessed
+            if self.taskInfo['splitting'] in {"LumiBased", "Automatic", "EventAwareLumiBased"}:
+                msg += "\n   Note: Some files might not have been fully processed, since job splitting was based on lumis"
             msg += "\n  Number of events read: %s" % numEventsRead
             msg += "\n  Number of events written in EDM files: %s" % (numEventsWritten.get('EDM', 0))
             msg += "\n  Number of events written in TFileService files: %s" % (numEventsWritten.get('TFile', 0))
