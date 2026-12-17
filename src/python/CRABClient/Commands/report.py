@@ -58,7 +58,6 @@ class report(SubCommand):
             msg = "%sError%s:" % (colors.RED, colors.NORMAL)
             msg += " Status information is unavailable, will not proceed with the report."
             msg += " Try again a few minutes later if the task has just been submitted."
-            self.logger.info(msg)
             raise CommandFailedException(msg)
 
         returndict = {}
@@ -78,14 +77,9 @@ class report(SubCommand):
         onlyDBSSummary = False
         if not reportData['lumisToProcess'] or not reportData['processedRunsAndLumis']:
             msg = "%sError%s:" % (colors.RED, colors.NORMAL)
-            msg += " Cannot get all the needed information for the report. Maybe no job has completed yet ?"
-            msg += "\n Notice, if your task has been submitted more than 30 days ago, then everything has been cleaned."
+            msg += " Cannot get all the needed information for the report. Maybe no job has completed ?"
+            msg += "\n Notice, if your task has been submitted more than 30 days ago, then everything has been cleaned.\n"
             self.logger.info(msg)
-            self.logger.info(
-                "  %sWarning%s: '%s' lumis written to %s" % (colors.RED, colors.NORMAL, self.options.recovery,
-                                                             filename))
-            if not reportData['publication']:
-                raise CommandFailedException(msg)
             onlyDBSSummary = True
 
         def _getNumFiles(jobs, fileType):
@@ -368,6 +362,15 @@ class report(SubCommand):
             # Can happen when the task is very new / old and the files necessary for status2
             # are unavailable.
             return None
+
+        # make sure that there are successful jobs, no point otherwise
+        # possible job states are defined in CRABServer's cache_status.py and are "refined"
+        # in CRABClient's status.py . Anyhow successful jobs are always marked as "finished"
+        if not 'finished' in statusDict['jobsPerStatus']:
+            msg = "%sError%s:" % (colors.RED, colors.NORMAL)
+            msg += " There are no successful jobs (yet)"
+            self.logger.info(msg)
+
         reportData['jobList'] = [(s, j) for (s, j) in statusDict['jobList'] if not j.startswith('0-')]
 
         reportData['processedRunsAndLumis'] = {}
